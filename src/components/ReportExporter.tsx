@@ -1,5 +1,4 @@
 import React from 'react';
-import { toPng, toSvg } from 'html-to-image';
 import { exportGraphAsDrawioFile } from '../drawio/drawioExporter';
 import { InfraGraph } from '../engine/types';
 import { Lang, TRANSLATIONS } from '../i18n/translations';
@@ -12,6 +11,43 @@ interface ReportExporterProps {
   lang: Lang;
   darkMode: boolean;
   canvasCaptureRef: React.RefObject<HTMLDivElement>;
+}
+
+export async function exportTopologyImage(
+  el: HTMLElement | null,
+  format: 'png' | 'svg',
+  darkMode: boolean,
+): Promise<void> {
+  if (!el) return;
+  const bg = darkMode ? '#17181b' : '#f1f3f4';
+  try {
+    const { toPng, toSvg } = await import('html-to-image');
+    const dataUrl =
+      format === 'png'
+        ? await toPng(el, { pixelRatio: 2, backgroundColor: bg })
+        : await toSvg(el, { backgroundColor: bg });
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = `terralens-topology.${format}`;
+    a.click();
+  } catch {
+    // Capture skipped if canvas is empty
+  }
+}
+
+export function exportHandoverMarkdown(
+  graph: InfraGraph,
+  workspaceLabel: string,
+  lang: Lang,
+): void {
+  const md = buildHandoverMarkdown(graph, workspaceLabel, lang);
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'terralens-handover-report.md';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function buildHandoverMarkdown(
@@ -80,33 +116,12 @@ export function ReportExporter({
 }: ReportExporterProps) {
   const t = TRANSLATIONS[lang];
 
-  const exportImage = async (format: 'png' | 'svg') => {
-    const el = canvasCaptureRef.current;
-    if (!el) return;
-    const bg = darkMode ? '#17181b' : '#f1f3f4';
-    try {
-      const dataUrl =
-        format === 'png'
-          ? await toPng(el, { pixelRatio: 2, backgroundColor: bg })
-          : await toSvg(el, { backgroundColor: bg });
-      const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = `terralens-topology.${format}`;
-      a.click();
-    } catch {
-      // Capture skipped if canvas is empty
-    }
+  const exportImage = (format: 'png' | 'svg') => {
+    void exportTopologyImage(canvasCaptureRef.current, format, darkMode);
   };
 
   const exportMarkdown = () => {
-    const md = buildHandoverMarkdown(graph, workspaceLabel, lang);
-    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'terralens-handover-report.md';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    exportHandoverMarkdown(graph, workspaceLabel, lang);
   };
 
   return (
@@ -227,7 +242,7 @@ export function PrintHandoverSheet({
               <td className="border border-slate-300 p-1.5 font-mono">{f.ruleId}</td>
               <td className="border border-slate-300 p-1.5">
                 <div className="font-semibold">{f.title[lang]}</div>
-                <div className="font-mono text-[10px] text-slate-600">
+                <div className="font-mono text-[11px] text-slate-600">
                   {f.file}:{f.line}
                 </div>
               </td>

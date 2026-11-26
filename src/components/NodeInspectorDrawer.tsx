@@ -61,11 +61,11 @@ export function NodeInspectorDrawer({
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <span
-              className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${meta.badgeBgClass} ${meta.badgeTextClass}`}
+              className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${meta.badgeBgClass} ${meta.badgeTextClass}`}
             >
               {meta.label}
             </span>
-            <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
+            <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
               {node.category}
             </span>
           </div>
@@ -102,7 +102,7 @@ export function NodeInspectorDrawer({
             <button
               type="button"
               onClick={() => copyText('loc', `${node.file}:${node.startLine}`)}
-              className="flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              className="flex min-h-[44px] min-w-[44px] md:min-h-[34px] md:min-w-[34px] shrink-0 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               aria-label="Copy source location"
             >
               {copiedId === 'loc' ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
@@ -138,7 +138,7 @@ export function NodeInspectorDrawer({
                     {finding.ruleId}
                   </span>
                   <span
-                    className="rounded px-1.5 py-0.5 text-[10px] font-bold"
+                    className="rounded px-1.5 py-0.5 text-[11px] font-bold"
                     style={{
                       backgroundColor: 'var(--status-high-bg)',
                       color: 'var(--status-high-text)',
@@ -161,7 +161,7 @@ export function NodeInspectorDrawer({
                     <button
                       type="button"
                       onClick={() => copyText(finding.id, finding.fixSnippet!)}
-                      className="float-right rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-primary)]"
+                      className="float-right min-h-[36px] md:min-h-[28px] rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-primary)]"
                     >
                       {copiedId === finding.id ? t.copied : t.copyCode}
                     </button>
@@ -182,7 +182,7 @@ export function NodeInspectorDrawer({
               {t.upstreamDeps} ({upstreamNodes.length})
             </div>
             {upstreamNodes.length === 0 ? (
-              <div className="mt-1 text-[11px] text-[var(--text-muted)]">None</div>
+              <div className="mt-1 text-[11px] text-[var(--text-muted)]">{t.upstreamNone}</div>
             ) : (
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {upstreamNodes.map((un) => (
@@ -190,7 +190,7 @@ export function NodeInspectorDrawer({
                     key={un.id}
                     type="button"
                     onClick={() => onSelectNode(un.id)}
-                    className="min-h-[34px] rounded-md border border-[var(--border-subtle)] bg-[var(--gcp-blue-tint)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--gcp-blue-ink)]"
+                    className="min-h-[44px] md:min-h-[34px] rounded-md border border-[var(--border-subtle)] bg-[var(--gcp-blue-tint)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--gcp-blue-ink)]"
                   >
                     {un.label}
                   </button>
@@ -204,7 +204,7 @@ export function NodeInspectorDrawer({
               {t.downstreamDeps} ({downstreamNodes.length})
             </div>
             {downstreamNodes.length === 0 ? (
-              <div className="mt-1 text-[11px] text-[var(--text-muted)]">None</div>
+              <div className="mt-1 text-[11px] text-[var(--text-muted)]">{t.downstreamNone}</div>
             ) : (
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {downstreamNodes.map((dn) => (
@@ -212,7 +212,7 @@ export function NodeInspectorDrawer({
                     key={dn.id}
                     type="button"
                     onClick={() => onSelectNode(dn.id)}
-                    className="min-h-[34px] rounded-md border border-[var(--border-subtle)] bg-[#FFF0E6] dark:bg-[#FB923C]/15 px-2.5 py-1 font-mono text-[11px] font-medium text-[#9A3412] dark:text-[#FDBA74]"
+                    className="min-h-[44px] md:min-h-[34px] rounded-md border border-[var(--border-subtle)] bg-[#FFF0E6] dark:bg-[#FB923C]/15 px-2.5 py-1 font-mono text-[11px] font-medium text-[#9A3412] dark:text-[#FDBA74]"
                   >
                     {dn.label}
                   </button>
@@ -243,11 +243,13 @@ export function NodeInspectorDrawer({
 
         <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-[var(--text-muted)]">HCL Block</span>
+            <span className="text-[11px] font-semibold text-[var(--text-muted)]">
+              {lang === 'id' ? 'Blok Kode HCL' : 'HCL Block'}
+            </span>
             <button
               type="button"
               onClick={() => copyText('hcl', node.sourceSnippet)}
-              className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-semibold text-[var(--gcp-blue-ink)]"
+              className="min-h-[40px] md:min-h-[30px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-semibold text-[var(--gcp-blue-ink)]"
             >
               {copiedId === 'hcl' ? t.copied : t.copyCode}
             </button>

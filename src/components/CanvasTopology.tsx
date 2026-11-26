@@ -24,6 +24,7 @@ import {
   CollapseIcon,
   ExpandIcon,
   FitViewIcon,
+  MapIcon,
   SearchIcon,
 } from './GcpIcons';
 import { PROVIDER_META, getCategoryIcon } from './providerMeta';
@@ -61,12 +62,12 @@ function CloudContainerNode({ data }: NodeProps<TerraFlowNode>) {
               onToggleCollapse?.(container.id);
             }}
             aria-label={isCollapsed ? `Expand ${container.label}` : `Collapse ${container.label}`}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-canvas)]"
+            className="flex h-11 w-11 md:h-7 md:w-7 shrink-0 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-canvas)]"
           >
             {isCollapsed ? <ChevronRightIcon size={14} /> : <ChevronDownIcon size={14} />}
           </button>
           <span
-            className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${meta.badgeBgClass} ${meta.badgeTextClass}`}
+            className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-bold ${meta.badgeBgClass} ${meta.badgeTextClass}`}
           >
             {container.kind === 'vpc' ? `${meta.short} VPC` : 'SUBNET'}
           </span>
@@ -77,21 +78,21 @@ function CloudContainerNode({ data }: NodeProps<TerraFlowNode>) {
 
         <div className="flex shrink-0 items-center gap-1.5">
           {container.cidr && (
-            <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--gcp-blue-ink)]">
+            <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[var(--gcp-blue-ink)]">
               {container.cidr}
             </span>
           )}
           {container.region && (
-            <span className="hidden sm:inline rounded-md bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
+            <span className="hidden sm:inline rounded-md bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
               {container.region}
             </span>
           )}
-          <span className="rounded-md bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-secondary)]">
+          <span className="rounded-md bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--text-secondary)]">
             {childCount}
           </span>
           {findingCount > 0 && (
             <span
-              className="flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-bold"
+              className="flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[11px] font-bold"
               style={{
                 backgroundColor: 'var(--status-high-bg)',
                 color: 'var(--status-high-text)',
@@ -118,7 +119,7 @@ function CloudContainerNode({ data }: NodeProps<TerraFlowNode>) {
 
 function CloudResourceNode({ data }: NodeProps<TerraFlowNode>) {
   const rData = data as ResourceFlowData;
-  const { resource, findingCount, highestSeverity, dimmed, highlightRole } = rData;
+  const { resource, findingCount, highestSeverity, dimmed, highlightRole, onSelectResource } = rData;
   const meta = PROVIDER_META[resource.provider];
   const Icon = getCategoryIcon(resource.category);
 
@@ -142,7 +143,17 @@ function CloudResourceNode({ data }: NodeProps<TerraFlowNode>) {
 
   return (
     <div
-      className={`group relative flex h-full w-full flex-col justify-between rounded-xl border bg-[var(--bg-card)] px-3 py-2 shadow-sm transition-colors ${ringClass}`}
+      role="button"
+      tabIndex={0}
+      aria-label={`${resource.label} (${resource.subtitle})`}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          onSelectResource?.(resource.id);
+        }
+      }}
+      className={`group relative flex h-full w-full flex-col justify-between rounded-xl border bg-[var(--bg-card)] px-3 py-2 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gcp-blue)] ${ringClass}`}
       style={{ opacity: dimmed ? 0.28 : 1 }}
     >
       <Handle
@@ -167,7 +178,7 @@ function CloudResourceNode({ data }: NodeProps<TerraFlowNode>) {
             <div className="truncate text-xs font-semibold text-[var(--text-primary)]">
               {resource.label}
             </div>
-            <div className="truncate font-mono text-[10px] text-[var(--text-muted)]">
+            <div className="truncate font-mono text-[11px] text-[var(--text-muted)]">
               {resource.subtitle}
             </div>
           </div>
@@ -175,7 +186,7 @@ function CloudResourceNode({ data }: NodeProps<TerraFlowNode>) {
 
         {findingCount > 0 && (
           <span
-            className="flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-bold"
+            className="flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[11px] font-bold"
             style={severityStyle}
           >
             <AlertIcon size={11} />
@@ -187,26 +198,26 @@ function CloudResourceNode({ data }: NodeProps<TerraFlowNode>) {
       <div className="flex items-center justify-between gap-1 pt-1">
         <div className="flex min-w-0 items-center gap-1 overflow-hidden">
           <span
-            className={`rounded px-1.5 py-0.2 text-[9px] font-bold ${meta.badgeBgClass} ${meta.badgeTextClass}`}
+            className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${meta.badgeBgClass} ${meta.badgeTextClass}`}
           >
             {meta.short}
           </span>
           {resource.modulePath && (
-            <span className="truncate rounded bg-[var(--bg-elevated)] px-1 font-mono text-[9px] text-[var(--text-secondary)]">
+            <span className="truncate rounded bg-[var(--bg-elevated)] px-1 font-mono text-[11px] text-[var(--text-secondary)]">
               {resource.modulePath.replace(/^module\./, 'mod:')}
             </span>
           )}
           {resource.expressionBadges.slice(0, 1).map((badge) => (
             <span
               key={badge}
-              className="rounded bg-[var(--bg-elevated)] px-1 font-mono text-[9px] text-[var(--text-secondary)]"
+              className="rounded bg-[var(--bg-elevated)] px-1 font-mono text-[11px] text-[var(--text-secondary)]"
             >
               {badge}
             </span>
           ))}
         </div>
 
-        <span className="shrink-0 font-mono text-[10px] text-[var(--text-muted)]">
+        <span className="shrink-0 font-mono text-[11px] text-[var(--text-muted)]">
           L{resource.startLine}
         </span>
       </div>
@@ -242,6 +253,7 @@ function CanvasInner({
   const [searchQuery, setSearchQuery] = useState('');
   const [providerFilter, setProviderFilter] = useState<'all' | ProviderId>('all');
   const [categoryFilter, setCategoryFilter] = useState<'all' | ServiceCategory>('all');
+  const [showMiniMap, setShowMiniMap] = useState(false);
   const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() => {
     const initial = new Set<string>();
     for (const c of graph.containers) {
@@ -282,10 +294,12 @@ function CanvasInner({
     for (const fn of layout.flowNodes) {
       if (fn.type === 'cloudContainer') {
         (fn.data as ContainerNodePropsWithToggle).onToggleCollapse = toggleCollapse;
+      } else if (fn.type === 'cloudResource') {
+        (fn.data as ResourceFlowData).onSelectResource = (nodeId: string) => onSelectNode(nodeId);
       }
     }
     return layout;
-  }, [graph, collapsedIds, searchQuery, providerFilter, categoryFilter, selectedNodeId]);
+  }, [graph, collapsedIds, searchQuery, providerFilter, categoryFilter, selectedNodeId, onSelectNode]);
 
   const hasGraphContent = graph.nodes.length > 0 || graph.containers.length > 0;
   const hasVisibleNodes = flowNodes.length > 0;
@@ -352,12 +366,12 @@ function CanvasInner({
                 className="hidden sm:block min-h-[44px] md:min-h-[36px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)]"
               >
                 <option value="all">{t.allCategories}</option>
-                <option value="network">Network</option>
+                <option value="network">{t.filterServiceNetwork}</option>
                 <option value="kubernetes">Kubernetes (GKE / ACK)</option>
-                <option value="compute">Compute (VM / ECS)</option>
-                <option value="database">Database (SQL / RDS)</option>
-                <option value="storage">Storage (GCS / OSS)</option>
-                <option value="security">Security / IAM / KMS</option>
+                <option value="compute">{t.filterServiceCompute}</option>
+                <option value="database">{t.filterServiceDatabase}</option>
+                <option value="storage">{t.filterServiceStorage}</option>
+                <option value="security">{t.filterServiceSecurity}</option>
                 <option value="loadbalancer">Load Balancer</option>
                 <option value="serverless">Serverless</option>
               </select>
@@ -369,8 +383,9 @@ function CanvasInner({
                   <button
                     type="button"
                     onClick={() => setCollapsedIds(new Set(graph.containers.map((c) => c.id)))}
-                    className="flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                    className="flex min-h-[44px] min-w-[44px] md:min-h-[34px] md:min-w-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                     aria-label={t.collapseAll}
+                    title={t.collapseAll}
                   >
                     <CollapseIcon size={14} />
                     <span className="hidden lg:inline">{t.collapseAll}</span>
@@ -378,8 +393,9 @@ function CanvasInner({
                   <button
                     type="button"
                     onClick={() => setCollapsedIds(new Set())}
-                    className="flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                    className="flex min-h-[44px] min-w-[44px] md:min-h-[34px] md:min-w-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                     aria-label={t.expandAll}
+                    title={t.expandAll}
                   >
                     <ExpandIcon size={14} />
                     <span className="hidden lg:inline">{t.expandAll}</span>
@@ -390,18 +406,38 @@ function CanvasInner({
               <button
                 type="button"
                 onClick={() => fitView({ padding: 0.18, duration: 180 })}
-                className="flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold text-[var(--gcp-blue-ink)] hover:bg-[var(--gcp-blue-tint)]"
+                className="flex min-h-[44px] min-w-[44px] md:min-h-[34px] md:min-w-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold text-[var(--gcp-blue-ink)] hover:bg-[var(--gcp-blue-tint)]"
                 aria-label={t.fitView}
+                title={t.fitView}
               >
                 <FitViewIcon size={14} />
                 <span className="hidden sm:inline">{t.fitView}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowMiniMap((v) => !v)}
+                aria-pressed={showMiniMap}
+                className={`hidden sm:flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
+                  showMiniMap
+                    ? 'border-[var(--gcp-blue)] bg-[var(--gcp-blue-tint)] text-[var(--gcp-blue-ink)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
+                }`}
+                aria-label={t.toggleMiniMap}
+              >
+                <MapIcon size={14} />
+                <span className="hidden xl:inline">{t.toggleMiniMap}</span>
               </button>
             </div>
 
             {selectedNodeId && (
               <div className="hidden xl:flex items-center gap-2 border-l border-[var(--border-subtle)] pl-2 text-[11px] font-medium">
-                <span className="text-[var(--gcp-blue-ink)]">Blue: Upstream</span>
-                <span className="text-[#9A3412] dark:text-[#FDBA74]">Orange: Downstream</span>
+                <span className="text-[var(--gcp-blue-ink)]">
+                  {lang === 'id' ? 'Biru: Hulu' : 'Blue: Upstream'}
+                </span>
+                <span className="text-[#9A3412] dark:text-[#FDBA74]">
+                  {lang === 'id' ? 'Oranye: Hilir' : 'Orange: Downstream'}
+                </span>
               </div>
             )}
           </div>
@@ -445,6 +481,7 @@ function CanvasInner({
             nodes={flowNodes}
             edges={flowEdges}
             nodeTypes={NODE_TYPES}
+            nodesFocusable={true}
             onNodeClick={(_evt, node) => {
               if (node.type === 'cloudResource') {
                 onSelectNode(node.id);
@@ -457,17 +494,19 @@ function CanvasInner({
             maxZoom={2}
             proOptions={{ hideAttribution: true }}
           >
-            <Controls showInteractive={false} />
-            <MiniMap
-              pannable
-              zoomable
-              className="hidden sm:block"
-              nodeColor={(n) => {
-                if (n.type === 'cloudContainer') return 'rgba(26, 115, 232, 0.22)';
-                const d = n.data as ResourceFlowData | undefined;
-                return d?.resource ? PROVIDER_META[d.resource.provider].accentHex : '#5F6368';
-              }}
-            />
+            <Controls showInteractive={false} showFitView={false} />
+            {showMiniMap && (
+              <MiniMap
+                pannable
+                zoomable
+                className="hidden sm:block"
+                nodeColor={(n) => {
+                  if (n.type === 'cloudContainer') return 'rgba(26, 115, 232, 0.22)';
+                  const d = n.data as ResourceFlowData | undefined;
+                  return d?.resource ? PROVIDER_META[d.resource.provider].accentHex : '#5F6368';
+                }}
+              />
+            )}
           </ReactFlow>
         )}
       </div>

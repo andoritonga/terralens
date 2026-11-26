@@ -476,21 +476,30 @@ export function DrawioStudio({
             </select>
           </div>
 
-          <label
-            htmlFor="drawio-backend-toggle"
-            className="col-span-2 flex min-h-[44px] md:min-h-[36px] items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs"
+          <button
+            id="drawio-backend-toggle"
+            type="button"
+            role="switch"
+            aria-checked={config.includeBackend}
+            onClick={() => setConfig((p) => ({ ...p, includeBackend: !p.includeBackend }))}
+            className="col-span-2 flex w-full min-h-[44px] md:min-h-[38px] items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-left text-xs"
           >
             <span className="font-medium text-[var(--text-primary)]">
               {t.drawioIncludeBackend}
             </span>
-            <input
-              id="drawio-backend-toggle"
-              type="checkbox"
-              checked={config.includeBackend}
-              onChange={(e) => setConfig((p) => ({ ...p, includeBackend: e.target.checked }))}
-              className="h-4 w-4 accent-[#1A73E8]"
-            />
-          </label>
+            <span
+              aria-hidden="true"
+              className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                config.includeBackend ? 'bg-[#1A73E8]' : 'bg-[var(--border-strong)]'
+              }`}
+            >
+              <span
+                className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${
+                  config.includeBackend ? 'translate-x-[18px]' : 'translate-x-[3px]'
+                }`}
+              />
+            </span>
+          </button>
         </div>
 
         {/* Shape -> Terraform Mapping List */}
@@ -528,7 +537,7 @@ export function DrawioStudio({
                         >
                           {item.originalLabel.split('\n')[0]}
                         </div>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-1 font-mono text-[10px] text-[var(--text-muted)]">
+                        <div className="mt-0.5 flex flex-wrap items-center gap-1 font-mono text-[11px] text-[var(--text-muted)]">
                           <span>{item.logicalName}</span>
                           {item.cidr && (
                             <span className="rounded bg-[var(--bg-surface)] px-1 py-0.5 border border-[var(--border-subtle)]">
@@ -544,7 +553,7 @@ export function DrawioStudio({
                       </div>
 
                       <span
-                        className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                        className="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
                       >
                         {getConfidenceLabel(item.confidence, t)}
                       </span>
@@ -719,7 +728,7 @@ export function DrawioStudio({
           <div className="flex flex-1 min-h-0 flex-col md:flex-row overflow-hidden">
             <div className="custom-scrollbar w-full md:w-64 shrink-0 overflow-y-auto border-b md:border-b-0 md:border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2">
               <div className="mb-1.5 px-2 text-xs font-semibold text-[var(--text-muted)]">
-                Generated Files
+                {lang === 'id' ? 'File Dihasilkan' : 'Generated Files'}
               </div>
               <div className="space-y-0.5">
                 {filePaths.map((fp) => (

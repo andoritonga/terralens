@@ -1,4 +1,4 @@
-# Technical Specification: TerraLens — Zero-Upload Terraform Handover Visualizer & Multi-Cloud Blueprint Studio
+# Technical Specification: TerraLens - Zero-Upload Terraform Handover Visualizer & Multi-Cloud Blueprint Studio
 
 ## 1. Understanding Summary
 - **Product Name & Domain:** **TerraLens** (`tf.ritonga.ai.id` / `terralens.ritonga.ai.id`)
@@ -7,8 +7,8 @@
 - **Why It Exists:** Accelerates comprehension of handed-over/inherited customer Terraform codebases without running the Terraform CLI or holding live cloud credentials; speeds up greenfield customer onboarding with modular Landing Zone blueprints; and showcases enterprise Cloud Architecture & Cloud Security engineering while filling the tooling gap for free `google` + `alicloud` visual Terraform workflows.
 - **Target Users:** Cloud Engineers, DevOps/SREs, Solutions Architects, and Security Reviewers managing customer handovers and multi-cloud infrastructure.
 - **MVP Feature Scope:**
-  1. **Mode 1 — Handover Visualizer & X-Ray:** Accept drag-and-drop project folders (`webkitRelativePath`) or `.zip` archives (`.tf`, `.tfvars`, `*.tfvars.json`, local `modules/`) → render hierarchical compound topology diagrams (`Project/Account → Region → VPC → Subnet/VSwitch → Compute/GKE/ACK/DB/LB/Storage`), root-module selector for multi-environment repositories (`envs/dev`, `envs/prod`), interactive node inspection (`file:line` source jump & upstream/downstream blast-radius highlighting), Handover X-Ray inventory (modules, required/default variables, outputs, remote state backend), static security misconfiguration & hardcoded-secret warnings, and export to PNG/SVG + Handover Summary Report (Markdown / Print-PDF).
-  2. **Mode 2 — Landing Zone Scaffolder (`google` & `alicloud`):** Visual preset configurator for enterprise Landing Zones (VPC + Subnets/VSwitches, Cloud NAT/NAT Gateway, Firewall/Security Groups, GKE/ACK, Cloud SQL/ApsaraDB RDS, GCS/OSS remote backend) → live topology preview on the shared canvas + one-click `.zip` download of modular HCL2 files (`envs/`, `modules/`, `variables.tf`, `outputs.tf`, `backend.tf`, `terraform.tfvars.example`).
+  1. **Mode 1: Handover Visualizer & X-Ray:** Accept drag-and-drop project folders (`webkitRelativePath`) or `.zip` archives (`.tf`, `.tfvars`, `*.tfvars.json`, local `modules/`) -> render hierarchical compound topology diagrams (`Project/Account -> Region -> VPC -> Subnet/VSwitch -> Compute/GKE/ACK/DB/LB/Storage`), root-module selector for multi-environment repositories (`envs/dev`, `envs/prod`), interactive node inspection (`file:line` source jump & upstream/downstream blast-radius highlighting), Handover X-Ray inventory (modules, required/default variables, outputs, remote state backend), static security misconfiguration & hardcoded-secret warnings, and export to PNG/SVG + Handover Summary Report (Markdown / Print-PDF).
+  2. **Mode 2: Landing Zone Scaffolder (`google` & `alicloud`):** Visual preset configurator for enterprise Landing Zones (VPC + Subnets/VSwitches, Cloud NAT/NAT Gateway, Firewall/Security Groups, GKE/ACK, Cloud SQL/ApsaraDB RDS, GCS/OSS remote backend) -> live topology preview on the shared canvas + one-click `.zip` download of modular HCL2 files (`envs/`, `modules/`, `variables.tf`, `outputs.tf`, `backend.tf`, `terraform.tfvars.example`).
 - **Explicit Non-Goals:**
   - No live Cloud account connection, credential input/storage, or `terraform init/plan/apply` execution.
   - No `terraform.tfstate` ingestion (explicitly ignored for secret safety).
@@ -101,13 +101,13 @@ Both Studio modes compile down to one shared in-memory `InfraGraph` structure:
 - `securityFindings`: Static warnings with severity (`HIGH`, `MEDIUM`, `LOW`), affected node `id`, `file:line`, and remediation hint.
 - `parseWarnings`: Non-fatal per-file syntax diagnostics.
 
-#### Data Flow — Mode 1: Handover Visualizer & X-Ray
-1. **Local Ingestion:** User drops a project folder or `.zip` archive → main thread filters allowed extensions (`.tf`, `.tfvars`, `*.tfvars.json`), builds `VirtualFileMap` in RAM, and posts it to `hclWorker.ts`.
+#### Data Flow (Mode 1: Handover Visualizer & X-Ray)
+1. **Local Ingestion:** User drops a project folder or `.zip` archive -> main thread filters allowed extensions (`.tf`, `.tfvars`, `*.tfvars.json`), builds `VirtualFileMap` in RAM, and posts it to `hclWorker.ts`.
 2. **Parse & Resolve:** Worker tokenizes and parses each file into an AST, links `./modules/*` paths, applies `.tfvars` and `locals` overrides, and extracts resource dependencies.
 3. **Classify, Audit & Layout:** `ProviderRegistry` assigns parent containers (e.g., `google_compute_subnetwork` inside `google_compute_network`; `alicloud_vswitch` inside `alicloud_vpc`), executes static security rules, and computes compound coordinates via `dagre`.
-4. **Render & Export:** UI renders the interactive `@xyflow/react` canvas (click node → view `file:line` & highlight upstream/downstream blast radius) alongside `HandoverXRayPanel`, ready for PNG/SVG or Markdown/Print-PDF report export.
+4. **Render & Export:** UI renders the interactive `@xyflow/react` canvas (click node -> view `file:line` & highlight upstream/downstream blast radius) alongside `HandoverXRayPanel`, ready for PNG/SVG or Markdown/Print-PDF report export.
 
-#### Data Flow — Mode 2: Landing Zone Scaffolder
+#### Data Flow (Mode 2: Landing Zone Scaffolder)
 1. User selects cloud target (**GCP** or **Alibaba Cloud**), chooses an enterprise preset (e.g., Standard VPC + GKE/ACK + Cloud SQL/ApsaraDB RDS + Remote State), and configures CIDR/region/security toggles.
 2. `generator.ts` emits modular HCL2 files (`envs/`, `modules/`, `variables.tf`, `outputs.tf`, `backend.tf`, `terraform.tfvars.example`) and feeds them through the same `InfraGraph` pipeline for live visual preview.
 3. User clicks **Download `.zip`** to export the ready-to-use repository package via `zipExporter.ts`.

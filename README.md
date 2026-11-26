@@ -1,4 +1,4 @@
-# TerraLens — Zero-Upload Terraform Handover Visualizer & Multi-Cloud Studio
+# TerraLens - Zero-Upload Terraform Handover Visualizer & Multi-Cloud Studio
 
 **TerraLens** is a 100% client-side, zero-upload Terraform architecture visualization, handover X-Ray & static security auditor, and modular Landing Zone scaffolder engineered specifically for **Google Cloud (`google`)** and **Alibaba Cloud (`alicloud`)**, with lightweight recognition for **AWS** and **Azure**.
 
@@ -8,7 +8,7 @@
 
 ## Key Capabilities
 
-1. **Mode 1 — Handover Visualizer & X-Ray**
+1. **Mode 1: Handover Visualizer & X-Ray**
    - Drag & drop a full Terraform repository folder or `.zip` archive (`.tf`, `.tfvars`, `*.tfvars.json`, local `modules/`).
    - Automatic filtering of `.terraform/`, `.git/`, binaries, and `*.tfstate` files.
    - Multi-environment root detection (`envs/prod`, `envs/dev`) with an instant Root Selector.

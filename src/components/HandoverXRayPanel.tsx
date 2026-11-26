@@ -24,7 +24,9 @@ export function HandoverXRayPanel({
   onFocusNode,
 }: HandoverXRayPanelProps) {
   const t = TRANSLATIONS[lang];
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
+  );
   const [activeTab, setActiveTab] = useState<XRayTab>('overview');
   const [sevFilter, setSevFilter] = useState<'ALL' | SecuritySeverity>('ALL');
 
@@ -59,7 +61,7 @@ export function HandoverXRayPanel({
             onClick={() => setIsOpen((o) => !o)}
             aria-expanded={isOpen}
             aria-label={isOpen ? t.collapseDrawer : t.expandDrawer}
-            className="mr-1 flex min-h-[44px] md:min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-canvas)]"
+            className="mr-1 flex min-h-[44px] min-w-[44px] md:min-h-[34px] md:min-w-0 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-canvas)]"
           >
             {isOpen ? <ChevronDownIcon size={14} /> : <ChevronRightIcon size={14} />}
             <span className="hidden sm:inline">X-Ray</span>
@@ -86,7 +88,7 @@ export function HandoverXRayPanel({
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && (
                   <span
-                    className="rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold"
+                    className="rounded-md px-1.5 py-0.5 font-mono text-[11px] font-bold"
                     style={
                       tab.id === 'audit' && highCount > 0
                         ? {
@@ -150,7 +152,7 @@ export function HandoverXRayPanel({
 
               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
                 <div className="text-[11px] font-semibold text-[var(--text-muted)]">
-                  Terraform Remote State Backend
+                  {lang === 'id' ? 'Backend Remote State Terraform' : 'Terraform Remote State Backend'}
                 </div>
                 {graph.backend ? (
                   <div className="mt-2 space-y-1">
@@ -180,14 +182,18 @@ export function HandoverXRayPanel({
                     style={{ color: 'var(--status-med-text)' }}
                   >
                     <AlertIcon size={14} className="shrink-0" />
-                    <span>No remote backend block found (verify local tfstate handover).</span>
+                    <span>
+                      {lang === 'id'
+                        ? 'Tidak ada blok remote backend (verifikasi handover tfstate lokal).'
+                        : 'No remote backend block found (verify local tfstate handover).'}
+                    </span>
                   </div>
                 )}
               </div>
 
               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
                 <div className="text-[11px] font-semibold text-[var(--text-muted)]">
-                  Handover Health Summary
+                  {lang === 'id' ? 'Ringkasan Kesehatan Handover' : 'Handover Health Summary'}
                 </div>
                 <div className="mt-2 flex items-center gap-2">
                   <span
@@ -248,7 +254,7 @@ export function HandoverXRayPanel({
                       </td>
                       <td className="py-1.5 pr-3">
                         <span
-                          className="rounded px-1.5 py-0.5 text-[10px] font-bold"
+                          className="rounded px-1.5 py-0.5 text-[11px] font-bold"
                           style={
                             m.isLocal
                               ? {
@@ -311,13 +317,13 @@ export function HandoverXRayPanel({
                         <td className="py-1.5 pr-3 font-mono text-[11px]">
                           {isMissingRequired ? (
                             <span
-                              className="rounded px-1.5 py-0.5 text-[10px] font-bold"
+                              className="rounded px-1.5 py-0.5 text-[11px] font-bold"
                               style={{
                                 backgroundColor: 'var(--status-med-bg)',
                                 color: 'var(--status-med-text)',
                               }}
                             >
-                              Required (No .tfvars)
+                              {lang === 'id' ? 'Wajib (Belum ada .tfvars)' : 'Required (No .tfvars)'}
                             </span>
                           ) : v.sensitive ? (
                             <span style={{ color: 'var(--status-high-text)' }}>
@@ -437,7 +443,7 @@ export function HandoverXRayPanel({
                         <div>
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-1.5">
-                              <span className="rounded px-1.5 py-0.5 text-[10px] font-bold" style={sevStyle}>
+                              <span className="rounded px-1.5 py-0.5 text-[11px] font-bold" style={sevStyle}>
                                 {f.severity}
                               </span>
                               <span className="font-mono text-[11px] font-semibold text-[var(--text-secondary)]">
@@ -467,14 +473,14 @@ export function HandoverXRayPanel({
                             <button
                               type="button"
                               onClick={() => onFocusNode(f.nodeId!)}
-                              className="flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg px-2.5 text-[11px] font-semibold"
+                              className="flex min-h-[44px] md:min-h-[34px] shrink-0 items-center gap-1 rounded-lg px-2.5 text-[11px] font-semibold"
                               style={{
                                 backgroundColor: 'var(--gcp-blue-tint)',
                                 color: 'var(--gcp-blue-ink)',
                               }}
                             >
                               <FocusTargetIcon size={13} />
-                              <span>Focus</span>
+                              <span>{lang === 'id' ? 'Fokus Node' : 'Focus'}</span>
                             </button>
                           )}
                         </div>

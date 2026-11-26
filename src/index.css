@@ -81,7 +81,7 @@ html.dark {
     padding: 0;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
 
   /* R-39: Unified pointer affordance across interactive controls */
@@ -156,8 +156,15 @@ html.dark {
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-primary);
   fill: var(--text-primary);
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
+}
+
+@media (min-width: 768px) {
+  .react-flow__controls-button {
+    width: 34px;
+    height: 34px;
+  }
 }
 
 .react-flow__controls-button:hover {

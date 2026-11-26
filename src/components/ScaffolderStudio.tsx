@@ -313,24 +313,36 @@ export function ScaffolderStudio({ lang, onOpenInHandover }: ScaffolderStudioPro
                 key: 'highAvailability' as const,
                 label: 'Multi-Zone / HA Sizing',
               },
-            ].map((item) => (
-              <label
-                key={item.key}
-                htmlFor={`toggle-${item.key}`}
-                className="flex min-h-[44px] md:min-h-[38px] items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5"
-              >
-                <span className="font-medium text-[var(--text-primary)]">{item.label}</span>
-                <input
+            ].map((item) => {
+              const checked = config[item.key];
+              return (
+                <button
+                  key={item.key}
                   id={`toggle-${item.key}`}
-                  type="checkbox"
-                  checked={config[item.key]}
-                  onChange={(e) =>
-                    setConfig((p) => ({ ...p, [item.key]: e.target.checked }))
+                  type="button"
+                  role="switch"
+                  aria-checked={checked}
+                  onClick={() =>
+                    setConfig((p) => ({ ...p, [item.key]: !p[item.key] }))
                   }
-                  className="h-4 w-4 accent-[#1A73E8]"
-                />
-              </label>
-            ))}
+                  className="flex w-full min-h-[44px] md:min-h-[38px] items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-left"
+                >
+                  <span className="font-medium text-[var(--text-primary)]">{item.label}</span>
+                  <span
+                    aria-hidden="true"
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                      checked ? 'bg-[#1A73E8]' : 'bg-[var(--border-strong)]'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${
+                        checked ? 'translate-x-[18px]' : 'translate-x-[3px]'
+                      }`}
+                    />
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -344,7 +356,7 @@ export function ScaffolderStudio({ lang, onOpenInHandover }: ScaffolderStudioPro
         >
           <span className="flex items-center gap-1.5">
             <SecurityIcon size={15} />
-            <span>Static Audit Result</span>
+            <span>{lang === 'id' ? 'Hasil Audit Statis' : 'Static Audit Result'}</span>
           </span>
           <span className="font-mono">{highFindingsCount} HIGH</span>
         </div>
@@ -475,7 +487,7 @@ export function ScaffolderStudio({ lang, onOpenInHandover }: ScaffolderStudioPro
           <div className="flex flex-1 min-h-0 flex-col md:flex-row overflow-hidden">
             <div className="custom-scrollbar w-full md:w-64 shrink-0 overflow-y-auto border-b md:border-b-0 md:border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2">
               <div className="mb-1.5 px-2 text-xs font-semibold text-[var(--text-muted)]">
-                Generated Files
+                {lang === 'id' ? 'File Dihasilkan' : 'Generated Files'}
               </div>
               <div className="space-y-0.5">
                 {filePaths.map((fp) => (

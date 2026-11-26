@@ -5,7 +5,7 @@ Reading this as: interactive cloud architecture and Terraform handover studio fo
 
 ## Three Dials
 - **ENERGY 2 (Balanced):** Crisp Google Cloud Console Light-default workspace (`#F1F3F4` canvas, `#FFFFFF` cards, `#1A73E8` Google Blue accent) with full Dark Console parity (`#17181B` / `#202124` / `#8AB4F8`) and refractive Liquid Glass on two focal floating layers.
-- **RHYTHM 2 (Structured Variation):** Full-bleed topology canvas with floating Liquid Glass command dock, contextual floating Liquid Glass inspector sheet, collapsible bottom X-Ray drawer in Handover mode, and asymmetric split configurator + code explorer in Scaffolder mode.
+- **RHYTHM 2 (Structured Variation):** Minimal 48px GCP Console Top App Bar paired with a persistent collapsible 248px / 60px Left Navigation Menu (and 280px mobile slide-over drawer), auto-collapsing to 60px inside Scaffolder and Draw.io studios, full-bleed topology canvas with docked command bar, contextual inspector drawer, and responsive X-Ray bottom sheet (collapsed by default on mobile).
 - **MOTION 1 (Hover and State Transitions Only):** 150ms cubic-bezier state transitions on interactive controls and panels; zero endless loops or pulsing animations; full `prefers-reduced-motion: reduce` support.
 
 ## Core Palette (R-29: 2 Core Colors + 1 Accent + Neutrals)
@@ -22,7 +22,7 @@ Reading this as: interactive cloud architecture and Terraform handover studio fo
 ## Liquid Glass Dose Cap (R-10: Max 2 Elements)
 1. `.liquid-glass-dock`: Docked Canvas Command Bar positioned above the topology viewport (0px occlusion over diagram nodes).
 2. `.liquid-glass-inspector`: Contextual Resource Inspector Sheet docked beside the canvas on desktop (and as a bottom sheet on mobile) when a node is selected.
-All other structural surfaces (header, X-Ray drawer, resource cards, scaffolder panel, drag-drop overlay) remain solid matte GCP Console surfaces.
+All other structural surfaces (48px Top App Bar, GCP Side Nav rail/drawer, X-Ray drawer, resource cards, scaffolder panel, drag-drop overlay) remain solid matte GCP Console surfaces.
 
 ## Radius Scale (R-11)
 - `16px`: Floating Liquid Glass Dock and Floating Inspector Sheet.

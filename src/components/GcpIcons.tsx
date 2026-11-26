@@ -385,3 +385,38 @@ export function DiagramIcon({ size, className }: IconProps) {
     </Svg>
   );
 }
+
+export function MenuIcon({ size, className }: IconProps) {
+  return (
+    <Svg size={size} className={className}>
+      <path d="M4 6.5h16M4 12h16M4 17.5h16" />
+    </Svg>
+  );
+}
+
+export function PanelLeftCloseIcon({ size, className }: IconProps) {
+  return (
+    <Svg size={size} className={className}>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+      <path d="M9.5 4.5v15M15.5 9.5L13 12l2.5 2.5" />
+    </Svg>
+  );
+}
+
+export function PanelLeftOpenIcon({ size, className }: IconProps) {
+  return (
+    <Svg size={size} className={className}>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+      <path d="M9.5 4.5v15M13.5 9.5L16 12l-2.5 2.5" />
+    </Svg>
+  );
+}
+
+export function MapIcon({ size, className }: IconProps) {
+  return (
+    <Svg size={size} className={className}>
+      <path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2v-13z" />
+      <path d="M9 4.5v13M15 6.5v13" />
+    </Svg>
+  );
+}

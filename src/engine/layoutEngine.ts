@@ -14,12 +14,13 @@ export type ResourceFlowData = {
   highestSeverity?: 'HIGH' | 'MEDIUM' | 'LOW';
   dimmed?: boolean;
   highlightRole?: 'selected' | 'upstream' | 'downstream';
+  onSelectResource?: (nodeId: string) => void;
 } & Record<string, unknown>;
 
 export type TerraFlowNode = Node<ContainerFlowData | ResourceFlowData>;
 
-const NODE_W = 248;
-const NODE_H = 84;
+const NODE_W = 256;
+const NODE_H = 92;
 const NODE_GAP_X = 22;
 const NODE_GAP_Y = 18;
 const CONTAINER_HEADER_H = 52;
