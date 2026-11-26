@@ -1,0 +1,222 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --bg-canvas: #f1f3f4;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f8f9fa;
+  --bg-card: #ffffff;
+  --bg-well: #f8f9fa;
+  --border-subtle: #dadce0;
+  --border-strong: #bdc1c6;
+  --text-primary: #202124;
+  --text-secondary: #474b50;
+  --text-muted: #5f6368;
+  --gcp-blue: #1a73e8;
+  --gcp-blue-hover: #1765cc;
+  --gcp-blue-tint: #e8f0fe;
+  --gcp-blue-ink: #174ea6;
+  --gcp-blue-contrast: #ffffff;
+  --ali-orange: #c2410c;
+  --status-high-bg: #fce8e6;
+  --status-high-text: #b3261e;
+  --status-high-border: #f2b8b5;
+  --status-med-bg: #fef7e0;
+  --status-med-text: #8f4b00;
+  --status-pass-bg: #e6f4ea;
+  --status-pass-text: #137333;
+  --edge-stroke: #80868b;
+  --edge-label-bg: #ffffff;
+  --container-vpc-bg: rgba(255, 255, 255, 0.72);
+  --container-sub-bg: rgba(248, 249, 250, 0.9);
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.92);
+  --glass-outer-border: rgba(60, 64, 67, 0.14);
+  --glass-shadow: 0 12px 32px rgba(60, 64, 67, 0.16), 0 2px 6px rgba(60, 64, 67, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg-canvas: #17181b;
+  --bg-surface: #202124;
+  --bg-elevated: #292a2d;
+  --bg-card: #292a2d;
+  --bg-well: #1b1c1f;
+  --border-subtle: #3c4043;
+  --border-strong: #5f6368;
+  --text-primary: #e8eaed;
+  --text-secondary: #bdc1c6;
+  --text-muted: #9aa0a6;
+  --gcp-blue: #8ab4f8;
+  --gcp-blue-hover: #aecbfa;
+  --gcp-blue-tint: rgba(138, 180, 248, 0.16);
+  --gcp-blue-ink: #8ab4f8;
+  --gcp-blue-contrast: #17181b;
+  --ali-orange: #fb923c;
+  --status-high-bg: rgba(242, 139, 130, 0.16);
+  --status-high-text: #f28b82;
+  --status-high-border: rgba(242, 139, 130, 0.4);
+  --status-med-bg: rgba(253, 214, 99, 0.15);
+  --status-med-text: #fdd663;
+  --status-pass-bg: rgba(129, 201, 149, 0.16);
+  --status-pass-text: #81c995;
+  --edge-stroke: #80868b;
+  --edge-label-bg: #202124;
+  --container-vpc-bg: rgba(32, 33, 36, 0.72);
+  --container-sub-bg: rgba(41, 42, 45, 0.86);
+  --glass-bg: rgba(32, 33, 36, 0.76);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-outer-border: rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  /* R-39: Unified pointer affordance across interactive controls */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab'] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+
+  /* R-32: High-visibility keyboard focus indicator */
+  :focus-visible {
+    outline: 2px solid var(--gcp-blue);
+    outline-offset: 2px;
+  }
+}
+
+/* R-10: Strict 2-element Liquid Glass cap (Docked Toolbar + Inspector ONLY) */
+@layer components {
+  .liquid-glass-dock {
+    background-color: var(--glass-bg);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid var(--border-subtle);
+    box-shadow: inset 0 1px 0 var(--glass-border);
+  }
+
+  .liquid-glass-inspector {
+    background-color: var(--glass-bg);
+    -webkit-backdrop-filter: blur(24px) saturate(185%);
+    backdrop-filter: blur(24px) saturate(185%);
+    border: 1px solid var(--glass-outer-border);
+    box-shadow: var(--glass-shadow);
+    border-radius: 16px;
+  }
+}
+
+/* GCP Spectrum 4-color bar motif */
+.gcp-spectrum-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  height: 3px;
+  width: 28px;
+}
+
+.react-flow__node {
+  border-radius: 12px;
+}
+
+.react-flow__controls {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(60, 64, 67, 0.14);
+}
+
+.react-flow__controls-button {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  fill: var(--text-primary);
+  width: 34px;
+  height: 34px;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--bg-elevated);
+}
+
+.react-flow__minimap {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(60, 64, 67, 0.12);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+/* R-39: Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print / Save PDF Handover Report Sheet */
+.print-report-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #202124 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-report-sheet {
+    display: block !important;
+    background: #ffffff !important;
+    color: #202124 !important;
+  }
+}
