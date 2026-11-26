@@ -26,6 +26,7 @@ const ALICLOUD_CATEGORIES: Record<string, ServiceCategory> = {
   alicloud_route_entry: 'network',
   alicloud_cen_instance: 'network',
   alicloud_vpn_gateway: 'network',
+  alicloud_pvtz_zone: 'network',
   alicloud_security_group: 'security',
   alicloud_security_group_rule: 'security',
   alicloud_kms_key: 'security',
@@ -47,10 +48,12 @@ const ALICLOUD_CATEGORIES: Record<string, ServiceCategory> = {
   alicloud_oss_bucket: 'storage',
   alicloud_nas_file_system: 'storage',
   alicloud_nas_mount_target: 'storage',
+  alicloud_cr_ee_instance: 'storage',
   alicloud_slb_load_balancer: 'loadbalancer',
   alicloud_alb_load_balancer: 'loadbalancer',
   alicloud_alb_listener: 'loadbalancer',
   alicloud_alb_server_group: 'loadbalancer',
+  alicloud_api_gateway_group: 'loadbalancer',
   alicloud_fc_service: 'serverless',
   alicloud_fc_function: 'serverless',
   alicloud_mns_topic: 'integration',
@@ -114,7 +117,7 @@ export const alicloudPlugin: ProviderPlugin = {
 
   extractParentReferenceAttrs(
     resourceType: string,
-    _block: HclBlock,
+    block: HclBlock,
     rawAttributes: Record<string, string>,
   ): string[] {
     const candidates: string[] = [];
@@ -128,6 +131,11 @@ export const alicloudPlugin: ProviderPlugin = {
     if (rawAttributes.vswitch_ids) candidates.push(rawAttributes.vswitch_ids);
     if (rawAttributes.worker_vswitch_ids) candidates.push(rawAttributes.worker_vswitch_ids);
     if (rawAttributes.pod_vswitch_ids) candidates.push(rawAttributes.pod_vswitch_ids);
+    for (const nested of block.blocks) {
+      if (nested.type === 'zone_mappings' && nested.attributes.vswitch_id?.rawExpr) {
+        candidates.push(nested.attributes.vswitch_id.rawExpr);
+      }
+    }
     if (rawAttributes.vpc_id) candidates.push(rawAttributes.vpc_id);
     if (rawAttributes.security_group_id) candidates.push(rawAttributes.security_group_id);
     if (rawAttributes.cluster_id) candidates.push(rawAttributes.cluster_id);

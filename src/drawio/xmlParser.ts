@@ -213,58 +213,174 @@ async function inflateDrawioDiagramText(compressedText: string): Promise<string>
   }
 }
 
+interface RawCellEntry {
+  id: string;
+  cellNode: XmlNode;
+  wrapperAttrs?: Record<string, string>;
+  mergedAttrs: Record<string, string>;
+  rawValue: string;
+  label: string;
+  style: string;
+  parentCellId: string;
+  geom?: XmlNode;
+}
+
+interface Point2D {
+  x: number;
+  y: number;
+}
+
+interface RawEdgeRecord {
+  id: string;
+  sourceId?: string;
+  targetId?: string;
+  parentCellId: string;
+  label: string;
+  style: string;
+  sourcePoint?: Point2D;
+  targetPoint?: Point2D;
+}
+
+function isTextCellStyle(style: string): boolean {
+  const s = style.toLowerCase();
+  return (
+    (s.startsWith('text;') || s.includes(';text;') || /\btext\b/.test(s)) &&
+    !s.includes('shape=') &&
+    !s.includes('pricon=') &&
+    !s.includes('image=') &&
+    !s.includes('swimlane')
+  );
+}
+
+function isStencilStyle(style: string): boolean {
+  return /mxgraph\.gcp2|pricon=|img\/lib\/google|img\/lib\/gcp2|mxgraph\.alibaba_cloud|img\/lib\/alibaba_cloud|img\/lib\/aliyun/i.test(
+    style,
+  );
+}
+
+function readGeometryPoint(geom: XmlNode | undefined, role: 'sourcePoint' | 'targetPoint'): Point2D | undefined {
+  if (!geom) return undefined;
+  const pt = geom.children.find((c) => c.tag === 'mxPoint' && c.attrs.as === role);
+  if (!pt) return undefined;
+  const x = Number(pt.attrs.x);
+  const y = Number(pt.attrs.y);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return undefined;
+  return { x, y };
+}
+
+function rectDistanceToPoint(v: DrawioVertex, pt: Point2D, expand = 18): number | null {
+  if (v.width <= 0 || v.height <= 0) return null;
+  if (
+    pt.x < v.absX - expand ||
+    pt.x > v.absX + v.width + expand ||
+    pt.y < v.absY - expand ||
+    pt.y > v.absY + v.height + expand
+  ) {
+    return null;
+  }
+  const cx = v.absX + v.width / 2;
+  const cy = v.absY + v.height / 2;
+  return Math.hypot(pt.x - cx, pt.y - cy);
+}
+
 function extractCellsFromModel(
   modelNode: XmlNode,
   pageId: string,
   pageName: string,
 ): DrawioDiagramPage {
-  const rootNode =
-    modelNode.children.find((c) => c.tag === 'root') ?? modelNode;
+  const rootNode = modelNode.children.find((c) => c.tag === 'root') ?? modelNode;
+  const entries: RawCellEntry[] = [];
 
-  const rawVertices: DrawioVertex[] = [];
-  const edges: DrawioEdge[] = [];
-
-  const handleCellNode = (cellNode: XmlNode, wrapperAttrs?: Record<string, string>) => {
+  const collectEntry = (cellNode: XmlNode, wrapperAttrs?: Record<string, string>) => {
     const mergedAttrs = wrapperAttrs
       ? { ...wrapperAttrs, ...cellNode.attrs }
       : cellNode.attrs;
-
     const id = wrapperAttrs?.id ?? cellNode.attrs.id ?? '';
     if (!id || id === '0' || id === '1') return;
 
     const rawValue = wrapperAttrs?.label ?? cellNode.attrs.value ?? '';
-    const style = cellNode.attrs.style ?? '';
-    const parentCellId = cellNode.attrs.parent ?? '1';
+    entries.push({
+      id,
+      cellNode,
+      wrapperAttrs,
+      mergedAttrs,
+      rawValue,
+      label: cleanDrawioLabel(rawValue),
+      style: cellNode.attrs.style ?? '',
+      parentCellId: cellNode.attrs.parent ?? '1',
+      geom: cellNode.children.find((c) => c.tag === 'mxGeometry'),
+    });
+  };
 
-    const geom = cellNode.children.find((c) => c.tag === 'mxGeometry');
-    const x = Number(geom?.attrs.x ?? 0) || 0;
-    const y = Number(geom?.attrs.y ?? 0) || 0;
-    const width = Number(geom?.attrs.width ?? 0) || 0;
-    const height = Number(geom?.attrs.height ?? 0) || 0;
-
-    if (cellNode.attrs.edge === '1' || (cellNode.attrs.source && cellNode.attrs.target)) {
-      if (cellNode.attrs.source && cellNode.attrs.target) {
-        edges.push({
-          id,
-          sourceId: cellNode.attrs.source,
-          targetId: cellNode.attrs.target,
-          label: cleanDrawioLabel(rawValue),
-          style,
-        });
+  for (const child of rootNode.children) {
+    if (child.tag === 'mxCell') {
+      collectEntry(child);
+    } else if (child.tag === 'object' || child.tag === 'UserObject') {
+      const innerCell = child.children.find((c) => c.tag === 'mxCell');
+      if (innerCell) {
+        collectEntry(innerCell, child.attrs);
       }
-      return;
+    }
+  }
+
+  // Pass 1: Identify all edge cells first regardless of XML child ordering
+  const edgeIds = new Set<string>();
+  const rawEdges: RawEdgeRecord[] = [];
+
+  for (const entry of entries) {
+    const sourcePoint = readGeometryPoint(entry.geom, 'sourcePoint');
+    const targetPoint = readGeometryPoint(entry.geom, 'targetPoint');
+    const isEdgeCell =
+      entry.cellNode.attrs.edge === '1' ||
+      Boolean(entry.cellNode.attrs.source && entry.cellNode.attrs.target) ||
+      (entry.cellNode.attrs.vertex !== '1' && Boolean(sourcePoint && targetPoint));
+
+    if (isEdgeCell) {
+      edgeIds.add(entry.id);
+      rawEdges.push({
+        id: entry.id,
+        sourceId: entry.cellNode.attrs.source || undefined,
+        targetId: entry.cellNode.attrs.target || undefined,
+        parentCellId: entry.parentCellId,
+        label: entry.label,
+        style: entry.style,
+        sourcePoint,
+        targetPoint,
+      });
+    }
+  }
+
+  const edgeById = new Map(rawEdges.map((e) => [e.id, e]));
+
+  // Pass 2: Collect vertices while filtering edgeLabel cells onto parent edges
+  let rawVertices: DrawioVertex[] = [];
+  for (const entry of entries) {
+    if (edgeIds.has(entry.id)) continue;
+
+    const isEdgeLabel =
+      entry.style.toLowerCase().includes('edgelabel') ||
+      edgeIds.has(entry.parentCellId);
+
+    if (isEdgeLabel) {
+      const parentEdge = edgeById.get(entry.parentCellId);
+      if (parentEdge && entry.label) {
+        parentEdge.label = parentEdge.label
+          ? `${parentEdge.label} ${entry.label}`
+          : entry.label;
+      }
+      continue;
     }
 
     const isExplicitVertex =
-      cellNode.attrs.vertex === '1' ||
-      Boolean(style) ||
-      Boolean(rawValue) ||
-      Boolean(wrapperAttrs?.terralensType);
+      entry.cellNode.attrs.vertex === '1' ||
+      Boolean(entry.style) ||
+      Boolean(entry.rawValue) ||
+      Boolean(entry.wrapperAttrs?.terralensType);
 
-    if (!isExplicitVertex) return;
+    if (!isExplicitVertex) continue;
 
     const metadata: Record<string, string> = {};
-    for (const [k, v] of Object.entries(mergedAttrs)) {
+    for (const [k, v] of Object.entries(entry.mergedAttrs)) {
       if (
         k !== 'id' &&
         k !== 'value' &&
@@ -280,12 +396,17 @@ function extractCellsFromModel(
       }
     }
 
+    const x = Number(entry.geom?.attrs.x ?? 0) || 0;
+    const y = Number(entry.geom?.attrs.y ?? 0) || 0;
+    const width = Number(entry.geom?.attrs.width ?? 0) || 0;
+    const height = Number(entry.geom?.attrs.height ?? 0) || 0;
+
     rawVertices.push({
-      id,
-      label: cleanDrawioLabel(rawValue),
-      rawValue,
-      style,
-      parentCellId,
+      id: entry.id,
+      label: entry.label,
+      rawValue: entry.rawValue,
+      style: entry.style,
+      parentCellId: entry.parentCellId,
       x,
       y,
       width,
@@ -294,27 +415,16 @@ function extractCellsFromModel(
       absY: y,
       metadata,
     });
-  };
-
-  for (const child of rootNode.children) {
-    if (child.tag === 'mxCell') {
-      handleCellNode(child);
-    } else if (child.tag === 'object' || child.tag === 'UserObject') {
-      const innerCell = child.children.find((c) => c.tag === 'mxCell');
-      if (innerCell) {
-        handleCellNode(innerCell, child.attrs);
-      }
-    }
   }
 
-  // Resolve absolute diagram coordinates up parentCellId chain
+  // Pass 3: Resolve absolute diagram coordinates up parentCellId chain
   const byId = new Map(rawVertices.map((v) => [v.id, v]));
-  const absCache = new Map<string, { x: number; y: number }>();
+  const absCache = new Map<string, Point2D>();
 
   const computeAbs = (
     v: DrawioVertex,
     visiting = new Set<string>(),
-  ): { x: number; y: number } => {
+  ): Point2D => {
     const cached = absCache.get(v.id);
     if (cached) return cached;
     if (visiting.has(v.id)) return { x: v.x, y: v.y };
@@ -335,6 +445,195 @@ function extractCellsFromModel(
     const abs = computeAbs(v);
     v.absX = abs.x;
     v.absY = abs.y;
+  }
+
+  // Pass 4: Merge draw.io group wrappers (1 icon + text captions) and adjacent captions
+  const childrenByParent = new Map<string, DrawioVertex[]>();
+  for (const v of rawVertices) {
+    const list = childrenByParent.get(v.parentCellId) ?? [];
+    list.push(v);
+    childrenByParent.set(v.parentCellId, list);
+  }
+
+  const removedIds = new Set<string>();
+  const idRedirect = new Map<string, string>();
+  const resolveRedirect = (id: string): string => {
+    let cur = id;
+    const seen = new Set<string>();
+    while (idRedirect.has(cur) && !seen.has(cur)) {
+      seen.add(cur);
+      cur = idRedirect.get(cur)!;
+    }
+    return cur;
+  };
+
+  for (const g of rawVertices) {
+    if (removedIds.has(g.id)) continue;
+    const directChildren = childrenByParent.get(g.id) ?? [];
+    if (directChildren.length === 0) continue;
+
+    const gStyle = g.style.toLowerCase();
+    const looksLikeGroupWrapper =
+      /\bgroup\b/.test(gStyle) ||
+      (!g.label && !gStyle.includes('swimlane') && directChildren.length >= 2);
+    if (!looksLikeGroupWrapper) continue;
+
+    const hasGrandchildren = directChildren.some(
+      (c) => (childrenByParent.get(c.id)?.length ?? 0) > 0,
+    );
+    if (hasGrandchildren) continue;
+
+    const shapeChildren = directChildren.filter((c) => !isTextCellStyle(c.style));
+    const textChildren = directChildren.filter((c) => isTextCellStyle(c.style));
+
+    if (shapeChildren.length <= 1 && textChildren.length >= 1) {
+      const primaryShape = shapeChildren[0];
+      const mergedLabels = [
+        g.label,
+        primaryShape?.label ?? '',
+        ...textChildren.map((tc) => tc.label),
+      ].filter(Boolean);
+
+      g.label = mergedLabels.join('\n');
+      g.rawValue = g.label;
+      g.style = primaryShape ? `${primaryShape.style};${g.style}` : g.style;
+      if (primaryShape) {
+        g.metadata = { ...primaryShape.metadata, ...g.metadata };
+        if (g.width <= 0 || g.height <= 0) {
+          g.width = primaryShape.width;
+          g.height = primaryShape.height;
+          g.absX = primaryShape.absX;
+          g.absY = primaryShape.absY;
+        }
+      }
+      for (const tc of textChildren) {
+        g.metadata = { ...tc.metadata, ...g.metadata };
+      }
+
+      for (const child of directChildren) {
+        removedIds.add(child.id);
+        idRedirect.set(child.id, g.id);
+      }
+    }
+  }
+
+  // Also pair standalone unlabelled stencil icons with an adjacent text caption
+  const claimableTexts = rawVertices.filter(
+    (v) => !removedIds.has(v.id) && isTextCellStyle(v.style) && Boolean(v.label),
+  );
+  for (const icon of rawVertices) {
+    if (removedIds.has(icon.id)) continue;
+    if (icon.label || !isStencilStyle(icon.style)) continue;
+
+    const iconCx = icon.absX + icon.width / 2;
+    const iconCy = icon.absY + icon.height / 2;
+
+    let bestCaption: DrawioVertex | undefined;
+    let bestScore = Infinity;
+
+    for (const txt of claimableTexts) {
+      if (removedIds.has(txt.id)) continue;
+      if (txt.parentCellId !== icon.parentCellId) continue;
+      if ((childrenByParent.get(txt.id)?.length ?? 0) > 0) continue;
+
+      const dx = Math.max(
+        0,
+        txt.absX - (icon.absX + icon.width),
+        icon.absX - (txt.absX + txt.width),
+      );
+      const dy = Math.max(
+        0,
+        txt.absY - (icon.absY + icon.height),
+        icon.absY - (txt.absY + txt.height),
+      );
+      const edgeGap = Math.hypot(dx, dy);
+      if (edgeGap > 32) continue;
+
+      const txtCx = txt.absX + txt.width / 2;
+      const txtCy = txt.absY + txt.height / 2;
+      const centerDist = Math.hypot(iconCx - txtCx, iconCy - txtCy);
+      if (centerDist < bestScore) {
+        bestScore = centerDist;
+        bestCaption = txt;
+      }
+    }
+
+    if (bestCaption) {
+      icon.label = bestCaption.label;
+      icon.rawValue = bestCaption.rawValue;
+      removedIds.add(bestCaption.id);
+      idRedirect.set(bestCaption.id, icon.id);
+    }
+  }
+
+  rawVertices = rawVertices.filter((v) => !removedIds.has(v.id));
+  for (const v of rawVertices) {
+    v.parentCellId = resolveRedirect(v.parentCellId);
+  }
+
+  // Pass 5: Redirect edge endpoints & snap floating sourcePoint/targetPoint arrows
+  const finalById = new Map(rawVertices.map((v) => [v.id, v]));
+
+  const findVertexAtPoint = (pt: Point2D): DrawioVertex | undefined => {
+    const hits: Array<{ v: DrawioVertex; isSwimlane: boolean; area: number; dist: number }> = [];
+    for (const v of rawVertices) {
+      const dist = rectDistanceToPoint(v, pt, 18);
+      if (dist === null) continue;
+      const s = v.style.toLowerCase();
+      const isSwimlane = s.includes('swimlane') || s.includes('container=1');
+      hits.push({
+        v,
+        isSwimlane,
+        area: Math.max(1, v.width * v.height),
+        dist,
+      });
+    }
+    if (hits.length === 0) return undefined;
+    hits.sort((a, b) => {
+      if (a.isSwimlane !== b.isSwimlane) return a.isSwimlane ? 1 : -1;
+      if (Math.abs(a.area - b.area) > 100) return a.area - b.area;
+      return a.dist - b.dist;
+    });
+    return hits[0].v;
+  };
+
+  const edges: DrawioEdge[] = [];
+  for (const re of rawEdges) {
+    let sourceId = re.sourceId ? resolveRedirect(re.sourceId) : undefined;
+    let targetId = re.targetId ? resolveRedirect(re.targetId) : undefined;
+
+    const parentOffset =
+      re.parentCellId !== '0' && re.parentCellId !== '1'
+        ? finalById.get(resolveRedirect(re.parentCellId))
+        : undefined;
+    const ox = parentOffset?.absX ?? 0;
+    const oy = parentOffset?.absY ?? 0;
+
+    if ((!sourceId || !finalById.has(sourceId)) && re.sourcePoint) {
+      const snapped = findVertexAtPoint({
+        x: re.sourcePoint.x + ox,
+        y: re.sourcePoint.y + oy,
+      });
+      if (snapped) sourceId = snapped.id;
+    }
+
+    if ((!targetId || !finalById.has(targetId)) && re.targetPoint) {
+      const snapped = findVertexAtPoint({
+        x: re.targetPoint.x + ox,
+        y: re.targetPoint.y + oy,
+      });
+      if (snapped) targetId = snapped.id;
+    }
+
+    if (sourceId && targetId && sourceId !== targetId && finalById.has(sourceId) && finalById.has(targetId)) {
+      edges.push({
+        id: re.id,
+        sourceId,
+        targetId,
+        label: re.label,
+        style: re.style,
+      });
+    }
   }
 
   return {

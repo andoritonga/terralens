@@ -16,11 +16,14 @@ export type GcpTargetType =
   | 'google_cloud_run_v2_service'
   | 'google_cloudfunctions2_function'
   | 'google_compute_global_forwarding_rule'
+  | 'google_api_gateway_api'
   | 'google_sql_database_instance'
   | 'google_redis_instance'
   | 'google_bigquery_dataset'
   | 'google_spanner_instance'
   | 'google_storage_bucket'
+  | 'google_artifact_registry_repository'
+  | 'google_dns_managed_zone'
   | 'google_pubsub_topic';
 
 export type AlicloudTargetType =
@@ -36,11 +39,14 @@ export type AlicloudTargetType =
   | 'alicloud_fc_service'
   | 'alicloud_alb_load_balancer'
   | 'alicloud_slb_load_balancer'
+  | 'alicloud_api_gateway_group'
   | 'alicloud_db_instance'
   | 'alicloud_polardb_cluster'
   | 'alicloud_kvstore_instance'
   | 'alicloud_oss_bucket'
   | 'alicloud_nas_file_system'
+  | 'alicloud_cr_ee_instance'
+  | 'alicloud_pvtz_zone'
   | 'alicloud_rocketmq_instance';
 
 export type TerraformTargetType = GcpTargetType | AlicloudTargetType | 'skip';
@@ -77,6 +83,15 @@ export interface DrawioDiagramPage {
 
 export type MappingConfidence = 'exact' | 'stencil' | 'keyword' | 'manual' | 'skipped';
 
+export interface ExtractedResourceSpecs {
+  dbEngine?: 'POSTGRES' | 'MYSQL' | 'SQLSERVER' | 'REDIS';
+  dbVersion?: string;
+  machineType?: string;
+  zoneSuffix?: 'a' | 'b' | 'c';
+  regionHint?: string;
+  ports?: string[];
+}
+
 export interface MappedDrawioItem {
   cellId: string;
   originalLabel: string;
@@ -86,6 +101,8 @@ export interface MappedDrawioItem {
   cidr?: string;
   parentCellId?: string;
   provider: DrawioCloud | 'skip';
+  specs?: ExtractedResourceSpecs;
+  isContainerShape?: boolean;
 }
 
 export interface DrawioConvertConfig {

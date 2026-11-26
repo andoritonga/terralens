@@ -6,6 +6,8 @@ import {
   GcpBrandPrism,
   MenuIcon,
   MoonIcon,
+  PanelLeftCloseIcon,
+  PanelLeftOpenIcon,
   SecurityIcon,
   SunIcon,
   UploadCloudIcon,
@@ -113,8 +115,14 @@ export default function App() {
 
   const handleModeChange = (next: AppMode) => {
     setMode(next);
-    // R-05 / C-3: Auto-collapse left rail in configurator studios so canvas preview keeps full width
-    setRailCollapsed(next === 'scaffolder' || next === 'drawio');
+  };
+
+  const handleLogoToggleMenu = () => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setMobileNavOpen((o) => !o);
+    } else {
+      setRailCollapsed((c) => !c);
+    }
   };
 
   const loadSample = (sampleId: string) => {
@@ -239,35 +247,41 @@ export default function App() {
       {/* Minimal GCP Console Top App Bar (48px Desktop / 52px Mobile, Max 3 Right Actions) */}
       <header className="no-print flex h-[52px] md:h-12 shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 sm:px-3">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-          <button
-            type="button"
-            onClick={() => setMobileNavOpen(true)}
-            aria-label={t.navOpenDrawer}
-            className="flex md:hidden min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
-          >
-            <MenuIcon size={20} />
-          </button>
-
-          <div className="flex min-w-0 items-center gap-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
-              <GcpBrandPrism size={18} />
-            </div>
-            <div className="flex min-w-0 items-center gap-2">
-              <h1 className="text-sm sm:text-base font-extrabold tracking-tight text-[var(--text-primary)]">
+          <h1 className="m-0 flex min-w-0 items-center">
+            <button
+              id="app-logo-menu-toggle"
+              type="button"
+              onClick={handleLogoToggleMenu}
+              aria-expanded={mobileNavOpen || !railCollapsed}
+              aria-label={railCollapsed ? t.navExpandRail : t.navCollapseRail}
+              title={railCollapsed ? t.navExpandRail : t.navCollapseRail}
+              className="group flex min-h-[44px] md:min-h-[38px] items-center gap-2 rounded-lg px-2 py-1 text-left transition-colors hover:bg-[var(--bg-elevated)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gcp-blue)]"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] group-hover:border-[var(--gcp-blue)]">
+                <GcpBrandPrism size={18} />
+              </span>
+              <span className="text-sm sm:text-base font-extrabold tracking-tight text-[var(--text-primary)]">
                 TerraLens
-              </h1>
-              <div className="hidden sm:flex gcp-spectrum-bar" aria-hidden="true">
+              </span>
+              <span className="hidden sm:flex gcp-spectrum-bar" aria-hidden="true">
                 <span className="rounded-sm bg-[#4285F4]" />
                 <span className="rounded-sm bg-[#EA4335]" />
                 <span className="rounded-sm bg-[#FBBC04]" />
                 <span className="rounded-sm bg-[#34A853]" />
-              </div>
-              <span className="hidden md:inline-flex items-center truncate rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
-                {activeModeLabel}
-                {mode === 'handover' && Object.keys(files).length > 0 ? ` / ${workspaceLabel}` : ''}
               </span>
-            </div>
-          </div>
+              <span className="hidden md:inline-flex items-center text-[var(--text-muted)] group-hover:text-[var(--gcp-blue-ink)]">
+                {railCollapsed ? <PanelLeftOpenIcon size={15} /> : <PanelLeftCloseIcon size={15} />}
+              </span>
+              <span className="inline-flex md:hidden items-center text-[var(--text-muted)]">
+                <MenuIcon size={16} />
+              </span>
+            </button>
+          </h1>
+
+          <span className="hidden md:inline-flex items-center truncate rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
+            {activeModeLabel}
+            {mode === 'handover' && Object.keys(files).length > 0 ? ` / ${workspaceLabel}` : ''}
+          </span>
         </div>
 
         {/* Right Global Controls (Max 3 Controls for Clean GCP Top Bar) */}

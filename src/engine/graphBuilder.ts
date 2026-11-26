@@ -339,7 +339,7 @@ export function buildInfraGraph(
     pendingNodes.push({ node, parentCandidates, modulePrefix });
   }
 
-  // Assign direct VPC/Subnet container parents
+  // Assign direct VPC/Subnet container parents (prefer Subnet when resource links to both VPC & Subnet)
   for (const item of pendingNodes) {
     if (item.node.blockType === 'data') continue; // keep data sources outside VPC unless needed
     for (const expr of item.parentCandidates) {
@@ -354,6 +354,24 @@ export function buildInfraGraph(
           resourceParentVpcGuess.set(item.node.address, cObj.parentContainerId ?? cid);
         }
         break;
+      }
+    }
+
+    // Refine VPC-parented resource into specific child Subnet if dependsOn / references explicitly target it
+    const curCid = item.node.parentContainerId;
+    const curContainer = curCid ? containerById.get(curCid) : undefined;
+    if (curContainer && curContainer.kind === 'vpc') {
+      for (const depExpr of [...item.node.dependsOn, ...item.node.references]) {
+        const depAddr = resolveExprAddress(depExpr, item.modulePrefix);
+        if (!depAddr) continue;
+        const depCid = containerAddressToId.get(depAddr);
+        const depContainer = depCid ? containerById.get(depCid) : undefined;
+        if (depCid && depContainer && depContainer.kind === 'subnet' && depContainer.parentContainerId === curCid) {
+          curContainer.resourceCount = Math.max(0, curContainer.resourceCount - 1);
+          depContainer.resourceCount++;
+          item.node.parentContainerId = depCid;
+          break;
+        }
       }
     }
   }

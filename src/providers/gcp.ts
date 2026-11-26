@@ -14,6 +14,7 @@ const GCP_CATEGORIES: Record<string, ServiceCategory> = {
   google_vpc_access_connector: 'network',
   google_compute_vpn_gateway: 'network',
   google_compute_ha_vpn_gateway: 'network',
+  google_dns_managed_zone: 'network',
   google_compute_firewall: 'security',
   google_compute_security_policy: 'security',
   google_kms_key_ring: 'security',
@@ -38,11 +39,13 @@ const GCP_CATEGORIES: Record<string, ServiceCategory> = {
   google_storage_bucket_iam_member: 'storage',
   google_storage_bucket_iam_binding: 'storage',
   google_filestore_instance: 'storage',
+  google_artifact_registry_repository: 'storage',
   google_compute_global_forwarding_rule: 'loadbalancer',
   google_compute_forwarding_rule: 'loadbalancer',
   google_compute_backend_service: 'loadbalancer',
   google_compute_url_map: 'loadbalancer',
   google_compute_target_https_proxy: 'loadbalancer',
+  google_api_gateway_api: 'loadbalancer',
   google_cloud_run_service: 'serverless',
   google_cloud_run_v2_service: 'serverless',
   google_cloudfunctions_function: 'serverless',
@@ -146,6 +149,24 @@ export const gcpPlugin: ProviderPlugin = {
       }
       if (nested.type === 'subnetwork' && nested.attributes.name?.rawExpr) {
         candidates.push(nested.attributes.name.rawExpr);
+      }
+      if (nested.type === 'template') {
+        for (const sub of nested.blocks) {
+          if (sub.type === 'vpc_access') {
+            if (sub.attributes.connector?.rawExpr) {
+              candidates.push(sub.attributes.connector.rawExpr);
+            }
+            for (const ni of sub.blocks) {
+              if (ni.type === 'network_interfaces') {
+                if (ni.attributes.subnetwork?.rawExpr) candidates.push(ni.attributes.subnetwork.rawExpr);
+                if (ni.attributes.network?.rawExpr) candidates.push(ni.attributes.network.rawExpr);
+              }
+            }
+          }
+        }
+      }
+      if (nested.type === 'service_config' && nested.attributes.vpc_connector?.rawExpr) {
+        candidates.push(nested.attributes.vpc_connector.rawExpr);
       }
     }
 

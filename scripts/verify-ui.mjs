@@ -120,14 +120,16 @@ async function main() {
     assert(dockBox && rfBox && dockBox.y + dockBox.height <= rfBox.y + 1, `Toolbar overlaps canvas: dockBottom=${dockBox?.y + dockBox?.height}, rfTop=${rfBox?.y}`);
     logs.push(`Desktop GCP Console shell (header=${structure.headerHeight}px, rail=${structure.sideNavWidth}px, 0 contrast fails, 0 dock overlap) -> PASS`);
 
-    // Side Rail manual Collapse / Expand toggle
-    await page.getByRole('button', { name: /Ciutkan menu samping|Collapse side menu/i }).click();
+    // Side Rail Collapse / Expand toggle via Application Logo button (#app-logo-menu-toggle)
+    await page.locator('#app-logo-menu-toggle').click();
     await page.waitForTimeout(250);
     const collapsedW = await page.locator('aside[aria-label="Side navigation"]').boundingBox();
-    assert(collapsedW && Math.round(collapsedW.width) === 60, `Expected collapsed rail 60px, got ${collapsedW?.width}`);
-    await page.getByRole('button', { name: /Perluas menu samping|Expand side menu/i }).click();
+    assert(collapsedW && Math.round(collapsedW.width) === 60, `Expected collapsed rail 60px via logo click, got ${collapsedW?.width}`);
+    await page.locator('#app-logo-menu-toggle').click();
     await page.waitForTimeout(250);
-    logs.push('Side Rail Collapse/Expand Toggle (248px <-> 60px) -> PASS');
+    const expandedW = await page.locator('aside[aria-label="Side navigation"]').boundingBox();
+    assert(expandedW && Math.round(expandedW.width) === 248, `Expected expanded rail 248px via logo click, got ${expandedW?.width}`);
+    logs.push('Side Rail Collapse/Expand Toggle via App Logo Button (248px <-> 60px) -> PASS');
 
     // Sample switchers via GCP Side Nav
     await page.getByRole('button', { name: 'Sample Alibaba Cloud', exact: true }).click();
@@ -221,11 +223,17 @@ async function main() {
     assert(drawioDownload.suggestedFilename().endsWith('.drawio'), `Expected .drawio filename, got ${drawioDownload.suggestedFilename()}`);
     logs.push(`Side Nav Export Center (.drawio) -> downloads ${drawioDownload.suggestedFilename()}`);
 
-    // Scaffolder Mode + Auto-Collapse Side Rail check
+    // Scaffolder Mode: rail stays open and logo button freely toggles it
     await page.getByRole('button', { name: /Landing Zone Scaffolder/i }).click();
     await page.waitForTimeout(350);
     const scaffRailBox = await page.locator('aside[aria-label="Side navigation"]').boundingBox();
-    assert(scaffRailBox && Math.round(scaffRailBox.width) === 60, `Expected rail auto-collapse to 60px in Scaffolder, got ${scaffRailBox?.width}`);
+    assert(scaffRailBox && Math.round(scaffRailBox.width) === 248, `Expected rail to stay expanded (248px) in Scaffolder, got ${scaffRailBox?.width}`);
+    await page.locator('#app-logo-menu-toggle').click();
+    await page.waitForTimeout(250);
+    const scaffCollapsedBox = await page.locator('aside[aria-label="Side navigation"]').boundingBox();
+    assert(scaffCollapsedBox && Math.round(scaffCollapsedBox.width) === 60, `Expected logo button to collapse rail in Scaffolder, got ${scaffCollapsedBox?.width}`);
+    await page.locator('#app-logo-menu-toggle').click();
+    await page.waitForTimeout(250);
     await page.getByRole('button', { name: 'Alibaba Cloud', exact: true }).click();
     await page.waitForTimeout(200);
     await page.getByRole('tab', { name: /Eksplorasi Kode|Generated \.tf/i }).click();
@@ -233,7 +241,7 @@ async function main() {
     await page.getByRole('button', { name: /Salin|Copy/i }).click();
     await page.getByRole('tab', { name: /Pratinjau Topologi|Live Topology/i }).click();
     await page.waitForTimeout(200);
-    logs.push('Landing Zone Scaffolder (Lazy Load, Auto-Collapsed Rail 60px, Cloud switch, Code Explorer) -> PASS');
+    logs.push('Landing Zone Scaffolder (Free Logo Rail Toggle, Cloud switch, Code Explorer) -> PASS');
 
     // Mode 3: Draw.io -> Terraform Converter
     await page.getByRole('button', { name: /Draw\.io ke Terraform|Draw\.io to Terraform/i }).click();
@@ -259,9 +267,7 @@ async function main() {
       const aside = document.querySelector('aside[aria-label="Side navigation"]');
       return aside && Math.round(aside.getBoundingClientRect().width) === 248;
     }, null, { timeout: 3000 });
-    const restoredRailBox = await page.locator('aside[aria-label="Side navigation"]').boundingBox();
-    assert(restoredRailBox && Math.round(restoredRailBox.width) === 248, `Expected rail to restore to 248px in Handover, got ${restoredRailBox?.width}`);
-    logs.push('Draw.io to Terraform Converter (GCP + Alibaba, Override, Handover Handoff & Rail Restore) -> PASS');
+    logs.push('Draw.io to Terraform Converter (GCP + Alibaba, Hierarchy Override, Handover Handoff) -> PASS');
 
     // Theme Toggle (Light <-> Dark) & Dark Contrast Audit & Language Toggle (ID <-> EN)
     await page.getByRole('button', { name: /Tema Gelap|Console Dark/i }).click();
@@ -320,17 +326,17 @@ async function main() {
     assert(mobileMetrics.rfH >= 420, `Mobile canvas too crushed: ${mobileMetrics.rfH}px`);
     assert(mobileMetrics.smallTargets.length === 0, `Mobile tap targets < 44px: ${JSON.stringify(mobileMetrics.smallTargets)}`);
 
-    // Mobile Drawer Open + Escape Close + Dark Scaffolder + Dark Draw.io
-    await mPage.getByRole('button', { name: /Buka menu navigasi|Open navigation menu/i }).click();
+    // Mobile Drawer Open via App Logo button + Escape Close + Dark Scaffolder + Dark Draw.io
+    await mPage.locator('#app-logo-menu-toggle').click();
     await mPage.waitForTimeout(150);
     const mobileDialog = mPage.getByRole('dialog');
-    assert(await mobileDialog.isVisible(), 'Mobile drawer did not open');
+    assert(await mobileDialog.isVisible(), 'Mobile drawer did not open via app logo button');
     await mPage.keyboard.press('Escape');
-    await page.waitForTimeout(150);
+    await mPage.waitForTimeout(150);
     assert((await mobileDialog.count()) === 0, 'Escape did not close mobile drawer');
 
     await mPage.getByRole('button', { name: /Tema Gelap|Console Dark/i }).click();
-    await mPage.getByRole('button', { name: /Buka menu navigasi|Open navigation menu/i }).click();
+    await mPage.locator('#app-logo-menu-toggle').click();
     await mPage.getByRole('button', { name: /Landing Zone Scaffolder/i }).click();
     await mPage.waitForTimeout(300);
     const mobileDarkScaffCheck = await mPage.evaluate(() => ({
@@ -339,7 +345,7 @@ async function main() {
     }));
     assert(mobileDarkScaffCheck.scrollW <= mobileDarkScaffCheck.innerW, `Mobile Scaffolder overflow: ${mobileDarkScaffCheck.scrollW} > ${mobileDarkScaffCheck.innerW}`);
 
-    await mPage.getByRole('button', { name: /Buka menu navigasi|Open navigation menu/i }).click();
+    await mPage.locator('#app-logo-menu-toggle').click();
     await mPage.getByRole('button', { name: /Draw\.io ke Terraform|Draw\.io to Terraform/i }).click();
     await mPage.waitForTimeout(300);
     const mobileDarkDrawioCheck = await mPage.evaluate(() => ({
@@ -347,7 +353,7 @@ async function main() {
       innerW: window.innerWidth,
     }));
     assert(mobileDarkDrawioCheck.scrollW <= mobileDarkDrawioCheck.innerW, `Mobile Draw.io converter overflow: ${mobileDarkDrawioCheck.scrollW} > ${mobileDarkDrawioCheck.innerW}`);
-    logs.push(`Mobile 375x812 (header=${mobileMetrics.headerH}px, rfH=${Math.round(mobileMetrics.rfH)}px, smallTargets=0, 0px overflow, drawer Escape) -> PASS`);
+    logs.push(`Mobile 375x812 (header=${mobileMetrics.headerH}px, rfH=${Math.round(mobileMetrics.rfH)}px, smallTargets=0, 0px overflow, logo drawer toggle) -> PASS`);
 
     assert(consoleErrors.length === 0, `Console errors found: ${consoleErrors.join('; ')}`);
     assert(pageErrors.length === 0, `Page errors found: ${pageErrors.join('; ')}`);

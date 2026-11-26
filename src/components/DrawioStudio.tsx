@@ -4,6 +4,7 @@ import {
   TERRAFORM_TARGET_CATALOG,
   buildInitialMappings,
   inferDominantCloud,
+  resolveMappingHierarchy,
 } from '../drawio/catalog';
 import { emitTerraformFromDrawio } from '../drawio/hclEmitter';
 import { DRAWIO_SAMPLES, DrawioSampleItem } from '../drawio/samples';
@@ -163,18 +164,19 @@ export function DrawioStudio({
   };
 
   const handleOverrideTarget = (cellId: string, nextType: TerraformTargetType) => {
-    setMappings((prev) =>
-      prev.map((item) => {
+    setMappings((prev) => {
+      const updated = prev.map((item) => {
         if (item.cellId !== cellId) return item;
         const cat = nextType === 'skip' ? undefined : CATALOG_BY_TYPE.get(nextType);
         return {
           ...item,
           targetType: nextType,
-          confidence: nextType === 'skip' ? 'skipped' : 'manual',
-          provider: cat ? cat.provider : 'skip',
+          confidence: (nextType === 'skip' ? 'skipped' : 'manual') as MappingConfidence,
+          provider: (cat ? cat.provider : 'skip') as DrawioCloud | 'skip',
         };
-      }),
-    );
+      });
+      return activePage ? resolveMappingHierarchy(activePage, updated) : updated;
+    });
   };
 
   const loadSampleDiagram = (sample: DrawioSampleItem) => {
@@ -542,6 +544,26 @@ export function DrawioStudio({
                           {item.cidr && (
                             <span className="rounded bg-[var(--bg-surface)] px-1 py-0.5 border border-[var(--border-subtle)]">
                               {item.cidr}
+                            </span>
+                          )}
+                          {item.specs?.dbVersion && (
+                            <span className="rounded bg-[var(--bg-surface)] px-1 py-0.5 border border-[var(--border-subtle)] text-[var(--gcp-blue-ink)]">
+                              {item.specs.dbVersion}
+                            </span>
+                          )}
+                          {item.specs?.machineType && (
+                            <span className="rounded bg-[var(--bg-surface)] px-1 py-0.5 border border-[var(--border-subtle)]">
+                              {item.specs.machineType}
+                            </span>
+                          )}
+                          {item.specs?.zoneSuffix && (
+                            <span className="rounded bg-[var(--bg-surface)] px-1 py-0.5 border border-[var(--border-subtle)]">
+                              zone-{item.specs.zoneSuffix}
+                            </span>
+                          )}
+                          {item.specs?.ports && item.specs.ports.length > 0 && (
+                            <span className="rounded bg-[var(--bg-surface)] px-1 py-0.5 border border-[var(--border-subtle)]">
+                              :{item.specs.ports.join(',')}
                             </span>
                           )}
                           {parentName && (
