@@ -1,5 +1,7 @@
 # TerraLens - Zero-Upload Terraform Handover Visualizer & Multi-Cloud Studio
 
+**Live Demo:** [https://tf.ritonga.ai.id](https://tf.ritonga.ai.id)
+
 **TerraLens** is a 100% client-side, zero-upload Terraform architecture visualization, handover X-Ray & static security auditor, and modular Landing Zone scaffolder engineered specifically for **Google Cloud (`google`)** and **Alibaba Cloud (`alicloud`)**, with lightweight recognition for **AWS** and **Azure**.
 
 > **Zero-Upload NDA Guarantee:** All HCL2 parsing, local `./modules/*` expansion, topology layout, security auditing, and `.zip` blueprint generation execute strictly inside your browser's Web Worker RAM (`Content-Security-Policy: connect-src 'self' data: blob:`). Zero bytes of client `.tf` or `.tfvars` code are ever sent to any external server or AI API.
